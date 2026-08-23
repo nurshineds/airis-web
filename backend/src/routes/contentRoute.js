@@ -5,6 +5,7 @@ const contentController = require("../controllers/contentController");
 
 router.get("/get-home-content", contentController.getHomeContent);
 router.get("/get-content", contentController.getContentbyID);
+router.get("/get-content-by-type", contentController.getContentByType);
 router.post("/add-content", contentController.createContent);
 router.post("/update-content", contentController.updateContent);
 router.delete("/delete-content", contentController.deleteContent);

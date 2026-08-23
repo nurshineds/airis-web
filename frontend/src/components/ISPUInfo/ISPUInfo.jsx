@@ -45,14 +45,10 @@ export default function ISPUInfo() {
         const fetchIndicators = async () => {
             try {
                 const fetchByType = async (type) => {
+                    const query = new URLSearchParams({ type });
                     const response = await fetch(
-                        `${API_BASE_URL}/api/content/get-content`,
-                        {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            signal: controller.signal,
-                            body: JSON.stringify({ type }),
-                        }
+                        `${API_BASE_URL}/api/content/get-content-by-type?${query.toString()}`,
+                        { signal: controller.signal }
                     );
                     const payload = await response.json();
 

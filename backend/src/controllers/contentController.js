@@ -215,5 +215,37 @@ exports.deleteContent = async (req, res) => {
     }
 };
 
+exports.getContentByType = async (req, res) => {
+    try {
+        const { type } = req.query;
+
+        if (!type) {
+            return res.status(400).json({
+                success: false,
+                message: "Type wajib diisi.",
+            });
+        }
+
+        const contents = await prisma.webContent.findMany({
+            where: { type },
+            orderBy: { order: "asc" },
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Konten berhasil diambil.",
+            data: contents,
+        });
+    } catch (error) {
+        console.error("Get content by type error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Gagal mengambil konten.",
+            error: error.message,
+        });
+    }
+};
+
 //Maqoli inna rahmatan ya Code, maqoli inna rahmatan fima Allah.
 //Syududu

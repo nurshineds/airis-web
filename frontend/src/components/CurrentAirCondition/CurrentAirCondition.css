@@ -65,3 +65,20 @@
   font-size: 26px;
   cursor: pointer;
 }
+
+/* One remaining metadata card: give it a useful desktop width. */
+.condition-meta {
+    width: min(100%, 360px);
+    grid-template-columns: 1fr;
+}
+
+.condition-meta > div {
+    min-width: 0;
+}
+
+@media (max-width: 1100px) {
+    .condition-meta {
+        width: 100%;
+    }
+}
+
