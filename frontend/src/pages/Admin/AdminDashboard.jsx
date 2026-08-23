@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import {
     FiAlertTriangle,
@@ -18,35 +18,7 @@ import {
 } from "react-icons/fi";
 import "./Admin.css";
 
-const initialContents = [
-    {
-        idContent: "CNT001",
-        type: "hero",
-        title: "Pantau Kualitas Udara",
-        content: "Informasi kualitas udara secara real-time untuk membantu memahami kondisi lingkungan.",
-        symbol: "AQ",
-        icon: "wind",
-        order: 1,
-    },
-    {
-        idContent: "CNT002",
-        type: "information",
-        title: "Apa Itu ISPU?",
-        content: "Indeks Standar Pencemar Udara digunakan untuk mengetahui kondisi kualitas udara.",
-        symbol: "ISPU",
-        icon: "info",
-        order: 2,
-    },
-    {
-        idContent: "CNT003",
-        type: "guide",
-        title: "Panduan Kesehatan",
-        content: "Rekomendasi tindakan berdasarkan kondisi kualitas udara.",
-        symbol: "HEALTH",
-        icon: "heart",
-        order: 3,
-    },
-];
+const CONTENT_API_URL = "http://localhost:5000/api/content";
 
 const initialThresholds = [
     {
@@ -92,12 +64,11 @@ export default function AdminDashboard() {
     const [mobileSidebar, setMobileSidebar] = useState(false);
     const [topbarMenuOpen, setTopbarMenuOpen] = useState(false);
 
-    const [contents, setContents] = useState(() =>
-        readStorage("airis_admin_contents", initialContents)
-    );
+    const [contents, setContents] = useState([]);
     const [thresholds, setThresholds] = useState(() =>
         readStorage("airis_admin_thresholds", initialThresholds)
     );
+    const [contentLoading, setContentLoading] = useState(true);
 
     const [contentSearch, setContentSearch] = useState("");
     const [thresholdSearch, setThresholdSearch] = useState("");
@@ -109,12 +80,42 @@ export default function AdminDashboard() {
     const [deleteModal, setDeleteModal] = useState(null);
 
     useEffect(() => {
-        localStorage.setItem("airis_admin_contents", JSON.stringify(contents));
-    }, [contents]);
-
-    useEffect(() => {
         localStorage.setItem("airis_admin_thresholds", JSON.stringify(thresholds));
     }, [thresholds]);
+
+    const loadContents = useCallback(async () => {
+        setContentLoading(true);
+
+        try {
+            const response = await fetch(`${CONTENT_API_URL}/get-home-content`);
+            const payload = await response.json().catch(() => ({}));
+
+            if (!response.ok || payload.success === false) {
+                throw new Error(payload.message || "Gagal mengambil data konten.");
+            }
+
+            const data = payload.data || {};
+            const fetchedContents = [
+                data.about,
+                ...(Array.isArray(data.indicators) ? data.indicators : []),
+                ...(Array.isArray(data.guides) ? data.guides : []),
+            ].filter(Boolean);
+
+            setContents(
+                fetchedContents.sort((a, b) => Number(a.order || 0) - Number(b.order || 0))
+            );
+        } catch (error) {
+            console.error("Load content error:", error);
+            setContents([]);
+        } finally {
+            setContentLoading(false);
+        }
+    }, []);
+
+
+    useEffect(() => {
+        loadContents();
+    }, [loadContents]);
 
     useEffect(() => {
         setContentPage(1);
@@ -189,19 +190,33 @@ export default function AdminDashboard() {
         navigate("/admin/login", { replace: true });
     };
 
-    const saveContent = (form) => {
-        setContents((current) => {
-            const exists = current.some((item) => item.idContent === form.idContent);
 
-            if (exists) {
-                return current.map((item) =>
-                    item.idContent === form.idContent ? form : item
-                );
-            }
+    const saveContent = async (form, mode) => {
+        const endpoint = mode === "edit" ? "update-content" : "add-content";
 
-            return [...current, form].sort((a, b) => Number(a.order) - Number(b.order));
+        const response = await fetch(`${CONTENT_API_URL}/${endpoint}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                idContent: form.idContent,
+                type: form.type,
+                title: form.title,
+                content: form.content,
+                symbol: form.symbol || "",
+                icon: form.icon || "",
+                order: Number(form.order) || 1,
+            }),
         });
 
+        const payload = await response.json().catch(() => ({}));
+
+        if (!response.ok || payload.success === false) {
+            throw new Error(payload.message || payload.error || "Gagal menyimpan konten.");
+        }
+
+        await loadContents();
         setContentModal(null);
     };
 
@@ -223,20 +238,35 @@ export default function AdminDashboard() {
         setThresholdModal(null);
     };
 
-    const confirmDelete = () => {
+    const confirmDelete = async () => {
         if (deleteModal?.type === "content") {
-            setContents((current) =>
-                current.filter((item) => item.idContent !== deleteModal.id)
-            );
+            const response = await fetch(`${CONTENT_API_URL}/delete-content`, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    idContent: deleteModal.id,
+                }),
+            });
+
+            const payload = await response.json().catch(() => ({}));
+
+            if (!response.ok || payload.success === false) {
+                throw new Error(payload.message || payload.error || "Gagal menghapus konten.");
+            }
+
+            await loadContents();
+            setDeleteModal(null);
+            return;
         }
 
         if (deleteModal?.type === "threshold") {
             setThresholds((current) =>
                 current.filter((item) => item.indicatorName !== deleteModal.id)
             );
+            setDeleteModal(null);
         }
-
-        setDeleteModal(null);
     };
 
     const selectSection = (value) => {
@@ -363,6 +393,7 @@ export default function AdminDashboard() {
                         <ContentSection
                             contents={contents}
                             visibleContents={visibleContents}
+                            loading={contentLoading}
                             search={contentSearch}
                             setSearch={setContentSearch}
                             page={contentPage}
@@ -437,6 +468,7 @@ export default function AdminDashboard() {
 function ContentSection({
     contents,
     visibleContents,
+    loading,
     search,
     setSearch,
     page,
@@ -492,7 +524,7 @@ function ContentSection({
                 <div className="admin-table-toolbar">
                     <div>
                         <h3>Daftar Konten</h3>
-                        <span>{contents.length} data tersimpan secara lokal</span>
+                        <span>{contents.length} data tersimpan di database</span>
                     </div>
 
                     <div className="admin-search">
@@ -547,7 +579,11 @@ function ContentSection({
                                 </tr>
                             ))}
 
-                            {visibleContents.length === 0 && (
+                            {loading && (
+                                <EmptyRow colSpan={7} text="Memuat konten dari server..." />
+                            )}
+
+                            {!loading && visibleContents.length === 0 && (
                                 <EmptyRow colSpan={7} text="Konten tidak ditemukan." />
                             )}
                         </tbody>
@@ -785,7 +821,7 @@ function ContentModal({ mode, initialData, onClose, onSave, existingIds }) {
         setError("");
     };
 
-    const submit = (event) => {
+    const submit = async (event) => {
         event.preventDefault();
 
         if (!form.idContent.trim() || !form.type.trim() || !form.title.trim() || !form.content.trim()) {
@@ -804,16 +840,23 @@ function ContentModal({ mode, initialData, onClose, onSave, existingIds }) {
             return;
         }
 
-        onSave({
-            ...form,
-            idContent: form.idContent.trim(),
-            type: form.type.trim(),
-            title: form.title.trim(),
-            content: form.content.trim(),
-            symbol: form.symbol.trim(),
-            icon: form.icon.trim(),
-            order: Number(form.order) || 1,
-        });
+        try {
+            await onSave(
+                {
+                    ...form,
+                    idContent: form.idContent.trim(),
+                    type: form.type.trim(),
+                    title: form.title.trim(),
+                    content: form.content.trim(),
+                    symbol: form.symbol.trim(),
+                    icon: form.icon.trim(),
+                    order: Number(form.order) || 1,
+                },
+                mode
+            );
+        } catch (apiError) {
+            setError(apiError.message || "Gagal menyimpan konten.");
+        }
     };
 
     return (
@@ -1075,6 +1118,22 @@ function ModalActions({ onClose, submitLabel }) {
 }
 
 function DeleteModal({ title, onCancel, onConfirm }) {
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    const handleConfirm = async () => {
+        setLoading(true);
+        setError("");
+
+        try {
+            await onConfirm();
+        } catch (apiError) {
+            setError(apiError.message || "Gagal menghapus data.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="admin-modal-backdrop" onMouseDown={onCancel}>
             <div
@@ -1091,12 +1150,24 @@ function DeleteModal({ title, onCancel, onConfirm }) {
                     Data yang dihapus dari UI ini tidak dapat dikembalikan melalui dashboard.
                 </p>
 
+                {error && <div className="admin-form-error">{error}</div>}
+
                 <div className="admin-modal-actions">
-                    <button className="admin-secondary-button" onClick={onCancel}>
+                    <button
+                        type="button"
+                        className="admin-secondary-button"
+                        onClick={onCancel}
+                        disabled={loading}
+                    >
                         Batal
                     </button>
-                    <button className="admin-danger-button" onClick={onConfirm}>
-                        Hapus
+                    <button
+                        type="button"
+                        className="admin-danger-button"
+                        onClick={handleConfirm}
+                        disabled={loading}
+                    >
+                        {loading ? "Menghapus..." : "Hapus"}
                     </button>
                 </div>
             </div>
