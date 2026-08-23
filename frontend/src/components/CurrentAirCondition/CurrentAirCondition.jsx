@@ -107,9 +107,7 @@ export default function CurrentAirCondition() {
                         <p>Pantau kualitas udara secara real-time dan riwayat perubahannya dengan data terukur dari sensor AIRIS.</p>
                     </div>
                     <div className="condition-meta">
-                        <div><span>Lokasi</span><strong>Kota Malang</strong></div>
                         <div><span>Waktu</span><strong>11 Agustus 2026, 12:54</strong></div>
-                        <div><span>Status Data</span><strong className="live-status"><i /> Live</strong></div>
                     </div>
                 </div>
 
@@ -135,3 +133,4 @@ export default function CurrentAirCondition() {
         </section>
     );
 }
+

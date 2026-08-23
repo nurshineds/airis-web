@@ -18,17 +18,20 @@ const symptoms = [
 ];
 
 const ageGroups = [
-    { value: "0-4", label: "0–4 tahun (balita)" },
-    { value: "5-17", label: "5–17 tahun (anak/remaja)" },
+    { value: "10-17", label: "10–17 tahun (anak/remaja)" },
     { value: "18-59", label: "18–59 tahun (dewasa)" },
-    { value: "60+", label: "60 tahun ke atas (lansia)" },
 ];
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
 export default function AIRecommendation() {
     const [selectedSymptoms, setSelectedSymptoms] = useState([]);
     const [otherSymptom, setOtherSymptom] = useState("");
     const [ageGroup, setAgeGroup] = useState("");
     const [showRecommendation, setShowRecommendation] = useState(false);
+    const [recommendation, setRecommendation] = useState("");
+    const [recommendationError, setRecommendationError] = useState("");
+    const [isLoadingRecommendation, setIsLoadingRecommendation] = useState(false);
     const [showUksForm, setShowUksForm] = useState(false);
     const [studentName, setStudentName] = useState("");
     const [studentClass, setStudentClass] = useState("");
@@ -65,9 +68,35 @@ export default function AIRecommendation() {
     const canRecommend = selectedSymptoms.length > 0 && ageGroup !== "" &&
         (!selectedSymptoms.includes("Lainnya") || otherSymptom.trim() !== "");
 
-    const handleRecommendation = () => {
+    const handleRecommendation = async () => {
         if (!canRecommend) return;
-        setShowRecommendation(true);
+
+        setIsLoadingRecommendation(true);
+        setRecommendationError("");
+        setShowRecommendation(false);
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/generate/health-recom`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    symptoms: effectiveSymptoms.join(", "),
+                    age: ageGroup,
+                }),
+            });
+            const payload = await response.json();
+
+            if (!response.ok || !payload.success) {
+                throw new Error(payload.message || "Gagal mendapatkan rekomendasi kesehatan.");
+            }
+
+            setRecommendation(payload.data?.result || payload.message);
+            setShowRecommendation(true);
+        } catch (error) {
+            setRecommendationError(error.message || "Gagal mendapatkan rekomendasi kesehatan.");
+        } finally {
+            setIsLoadingRecommendation(false);
+        }
     };
 
     return (
@@ -153,11 +182,15 @@ export default function AIRecommendation() {
                     <button
                         className="recommendation-button"
                         type="button"
-                        disabled={!canRecommend}
+                        disabled={!canRecommend || isLoadingRecommendation}
                         onClick={handleRecommendation}
                     >
-                        Dapatkan Rekomendasi
+                        {isLoadingRecommendation ? "Memuat rekomendasi..." : "Dapatkan Rekomendasi"}
                     </button>
+
+                    {recommendationError && (
+                        <p className="recommendation-error" role="alert">{recommendationError}</p>
+                    )}
                 </div>
 
                 {showRecommendation && (
@@ -174,10 +207,7 @@ export default function AIRecommendation() {
                             </div>
                         </div>
 
-                        <p>
-                            Berdasarkan data yang dipilih, tetap pantau kualitas udara dan
-                            kurangi aktivitas di luar ruangan apabila kondisi udara memburuk.
-                        </p>
+                        <p className="recommendation-text">{recommendation}</p>
 
                         <div className="result-action">
                             <strong>Tindakan yang Disarankan</strong>
@@ -403,3 +433,4 @@ export default function AIRecommendation() {
         </>
     );
 }
+
