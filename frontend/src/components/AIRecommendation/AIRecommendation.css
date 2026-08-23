@@ -783,3 +783,14 @@
   font-size: 26px;
   cursor: pointer;
 }
+
+.recommendation-error {
+    margin-top: 12px;
+    color: #dc2626;
+    font-size: 14px;
+}
+
+.recommendation-text {
+    white-space: pre-line;
+}
+
