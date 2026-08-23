@@ -53,3 +53,20 @@
   font-size: 26px;
   cursor: pointer;
 }
+
+.indicator-type-section {
+    margin-top: 36px;
+}
+
+.indicator-state,
+.indicator-error {
+    margin: 0;
+    color: #69756d;
+    font-size: 14px;
+}
+
+.indicator-error {
+    margin-top: 24px;
+    color: #b91c1c;
+}
+
