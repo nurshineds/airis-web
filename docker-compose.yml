@@ -60,10 +60,12 @@ services:
     image: rabbitmq:4-management
     container_name: rabbitmq
     restart: unless-stopped
+    command: >
+      sh -c "rabbitmq-plugins enable --offline rabbitmq_mqtt rabbitmq_management && rabbitmq-server"
     ports:
-      - "5672:5672" #AQMP
-      - "15672:15672" #Management
-      - "1884:1883" #MQTT
+      - "5672:5672"   # AMQP
+      - "15672:15672" # Management Web UI
+      - "1884:1883"   # MQTT (Port Host: 1884 dipetakan ke Container: 1883)
     environment:
       RABBITMQ_DEFAULT_USER: airisadm
       RABBITMQ_DEFAULT_PASS: kasurempukairis

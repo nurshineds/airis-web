@@ -4,22 +4,21 @@ const { loadPrompt } = require("../utils/loadPrompt");
 exports.generateAirQuality = async (req, res) => {
     try{
         const {
-            deviceId,
-            temperature,
-            humidity,
-            mq135,
-            mq2,
-            mq7,
-            pm25
+            suhu,
+            kelembaban,
+            co2,
+            asap,
+            co,
+            debuHalus
         } = req.body;
 
         if(
-            temperature === undefined ||
-            humidity === undefined ||
-            mq135 === undefined ||
-            mq2 === undefined ||
-            mq7 === undefined ||
-            pm25 === undefined
+            suhu === undefined ||
+            kelembaban === undefined ||
+            co2 === undefined ||
+            asap === undefined ||
+            co === undefined ||
+            debuHalus === undefined
         ){
             return res.status(400).json({
                 success: false,
@@ -28,13 +27,12 @@ exports.generateAirQuality = async (req, res) => {
         }
 
         const prompt = loadPrompt("qualityPrompt.txt", {
-            deviceId: deviceId || "-",
-            temperature: temperature,
-            humidity: humidity,
-            mq135: mq135,
-            mq2: mq2,
-            mq7: mq7,
-            pm25: pm25
+            suhu: suhu,
+            kelembaban: kelembaban,
+            co2: co2,
+            asap: asap,
+            co: co,
+            debuHalus: debuHalus
         });
 
         const analysis = await generateText(prompt, {
@@ -47,7 +45,7 @@ exports.generateAirQuality = async (req, res) => {
             message: "Analisis udara berhasil.",
             data: {
                 type: "air quality",
-                sensor: {deviceId, temperature, humidity, mq135, mq2, mq7, pm25},
+                sensor: {suhu, kelembaban, co2, asap, co, debuHalus},
                 result: analysis
             }
         });

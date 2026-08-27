@@ -9,6 +9,7 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
  */
 
 async function generateText(prompt, options = {}) {
+    console.log("Gemini Key Exists:", !!process.env.GEMINI_API_KEY);
     if(!process.env.GEMINI_API_KEY){
         throw new Error("Gemini API key belum dikonfigurasi.");
     }

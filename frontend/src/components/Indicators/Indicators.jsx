@@ -13,7 +13,6 @@ export default function Indicators({ indicators, loading }) {
         <section className="indicators" id="indikator">
             <div className="container">
                 <div className="indicators-header">
-                    <p className="section-label">Indikator Pengukuran Kualitas Udara</p>
                     <h2>Parameter yang Dipantau</h2>
                     <p className="section-description">
                         AIRIS memantau beberapa parameter utama untuk mengetahui kondisi kualitas udara di lingkungan madrasah.

@@ -40,7 +40,6 @@
     position: relative;
     max-width: 760px;
     margin: 0 auto;
-
     background: rgba(15, 23, 42, .86);
     border: 1px solid rgba(255,255,255,.08);
     padding: 30px;
@@ -70,19 +69,15 @@
 
 .condition-button {
     border: 1px solid #334155;
-
     background: #1e293b;
-
     color: #e2e8f0;
-
     padding: 14px 16px;
-
     border-radius: 10px;
-
     text-align: left;
-
     cursor: pointer;
-
+    display: flex;
+    align-items: center;
+    gap: 10px;
     transition: transform .35s cubic-bezier(.22,1,.36,1), border-color .3s ease, background .3s ease, box-shadow .35s ease;
 }
 
@@ -97,12 +92,6 @@
     font-size: 12px;
     font-weight: 800;
     transition: background .25s ease, border-color .25s ease, transform .25s ease;
-}
-
-.condition-button {
-    display: flex;
-    align-items: center;
-    gap: 10px;
 }
 
 .condition-button.selected .condition-check {
@@ -163,29 +152,19 @@
 
 .select-label {
     display: block;
-
     color: #cbd5e1;
-
     font-size: 14px;
-
     margin-bottom: 8px;
 }
 
 .condition-select {
     width: 100%;
-
     padding: 14px 16px;
-
     border-radius: 10px;
-
     border: 1px solid #334155;
-
     background: #1e293b;
-
     color: #cbd5e1;
-
     font-family: "DM Sans", sans-serif;
-
     margin-bottom: 20px;
 }
 
@@ -196,19 +175,12 @@
 
 .recommendation-button {
     border: none;
-
     background: #16a34a;
-
     color: white;
-
     padding: 14px 24px;
-
     border-radius: 8px;
-
     font-weight: 700;
-
     cursor: pointer;
-
     transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s ease, background .3s ease;
 }
 
@@ -231,30 +203,22 @@
 
 
 /* =========================
-   RESULT
+   RESULT & AI TEXT STYLING
 ========================= */
 
 .recommendation-result {
     max-width: 760px;
-
     margin: 25px auto 0;
-
     background: #f0fdf4;
-
     color: #334155;
-
     border-radius: 12px;
-
     padding: 28px;
 }
 
 .result-header {
     display: flex;
-
     align-items: center;
-
     gap: 12px;
-
     margin-bottom: 15px;
 }
 
@@ -269,118 +233,96 @@
 
 .result-header h3 {
     font-family: "Outfit", sans-serif;
-
     color: #14532d;
-
     font-size: 22px;
 }
 
 .result-icon {
     width: 34px;
     height: 34px;
-
     display: flex;
-
     align-items: center;
     justify-content: center;
-
     border-radius: 50%;
-
     background: #dcfce7;
-
     color: #16a34a;
-
     font-weight: 800;
 }
 
 .recommendation-result > p {
     color: #475569;
-
     line-height: 1.7;
-
     margin-bottom: 20px;
 }
 
+/* --- Penyesuaian khusus teks output AI (ReactMarkdown) --- */
+.recommendation-text {
+    line-height: 1.65;
+    color: #334155;
+    margin-bottom: 20px;
+}
+
+.recommendation-text p {
+    margin-bottom: 0.85rem;
+}
+
+.recommendation-text strong {
+    font-weight: 700;
+    color: #14532d;
+}
+
+.recommendation-text ul {
+    margin: 0.5rem 0 1rem 1.25rem;
+    padding-left: 0.5rem;
+    list-style-type: disc;
+}
+
+.recommendation-text ol {
+    margin: 0.5rem 0 1rem 1.25rem;
+    padding-left: 0.5rem;
+    list-style-type: decimal;
+}
+
+.recommendation-text li {
+    margin-bottom: 0.35rem;
+    color: #475569;
+}
+
+.recommendation-text > *:last-child {
+    margin-bottom: 0;
+}
+/* -------------------------------------------------------- */
+
 .result-action {
     background: white;
-
     border-radius: 10px;
-
     padding: 18px;
-
     border-left: 4px solid #16a34a;
 }
 
 .result-action strong {
     display: block;
-
     color: #14532d;
-
     margin-bottom: 6px;
 }
 
 .result-action p {
     color: #64748b;
-
     font-size: 14px;
-
     line-height: 1.6;
+}
+
+.recommendation-error {
+    margin-top: 12px;
+    color: #dc2626;
+    font-size: 14px;
 }
 
 
 /* =========================
-   RESPONSIVE
+   UKS BUTTON & FORM
 ========================= */
 
-@media (max-width: 600px) {
-
-    .ai-recommendation {
-        padding: 60px 0;
-    }
-
-    .ai-header h2 {
-        font-size: 30px;
-    }
-
-    .ai-form {
-        padding: 20px;
-    }
-
-    .condition-list {
-        grid-template-columns: 1fr;
-    }
-
-    .recommendation-result {
-        padding: 20px;
-    }
-
-}
-
-/* CTA UKS tampil setelah rekomendasi berhasil dibuat */
-.uks-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: 18px;
-    min-height: 44px;
-    padding: 0 22px;
-    border-radius: 12px;
-    text-decoration: none;
-    font-weight: 700;
-    transition: transform 180ms ease, box-shadow 180ms ease;
-}
-
-.uks-button:hover {
-    transform: translateY(-2px);
-}
-
-.uks-button:focus-visible {
-    outline: 3px solid currentColor;
-    outline-offset: 3px;
-}
-
-
-/* Hubungi UKS */
 .uks-button {
     border: 0;
     cursor: pointer;
@@ -395,6 +337,7 @@
     border-radius: 12px;
     font: inherit;
     font-weight: 700;
+    text-decoration: none;
     transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
 }
 
@@ -493,14 +436,11 @@
     cursor: not-allowed;
 }
 
-@media (max-width: 640px) {
-    .uks-form-grid {
-        grid-template-columns: 1fr;
-    }
-}
 
+/* =========================
+   CHAT UKS & CLIPBOARD
+========================= */
 
-/* Format chat UKS */
 .uks-chat-result {
     margin-top: 18px;
     padding-top: 18px;
@@ -598,16 +538,6 @@
     color: #7c2d12;
 }
 
-@media (max-width: 640px) {
-    .uks-chat-actions {
-        flex-direction: column;
-    }
-
-    .uks-copy-button,
-    .uks-send-button {
-        width: 100%;
-    }
-}
 
 /* =========================
    POPUP MODAL KIRIM UKS
@@ -721,76 +651,116 @@
     transform: translateY(-2px);
 }
 
-@media (max-width: 480px) {
+
+/* =========================
+   FOOTER TAB MODAL
+========================= */
+
+.footer-tab {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+
+.footer-tab:hover {
+    text-decoration: underline;
+}
+
+.footer-tab-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0,0,0,.35);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 24px;
+}
+
+.footer-tab-panel {
+    position: relative;
+    width: min(720px, 100%);
+    background: #fff;
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+}
+
+.footer-tab-panel h2 {
+    margin: 6px 0 10px;
+}
+
+.footer-tab-panel p {
+    margin: 0;
+    line-height: 1.7;
+}
+
+.footer-tab-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    opacity: .6;
+}
+
+.footer-tab-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    border: 0;
+    background: transparent;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+
+/* =========================
+   RESPONSIVE MEDIA QUERIES
+========================= */
+
+@media (max-width: 640px) {
+    .ai-recommendation {
+        padding: 60px 0;
+    }
+
+    .ai-header h2 {
+        font-size: 30px;
+    }
+
+    .ai-form {
+        padding: 20px;
+    }
+
+    .condition-list {
+        grid-template-columns: 1fr;
+    }
+
+    .recommendation-result {
+        padding: 20px;
+    }
+
+    .uks-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .uks-chat-actions {
+        flex-direction: column;
+    }
+
+    .uks-copy-button,
+    .uks-send-button {
+        width: 100%;
+    }
+
     .uks-popup {
         padding: 24px 18px;
     }
+
     .uks-popup-actions {
         flex-direction: column;
     }
 }
-
-.footer-tab {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  margin: 0;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  text-align: left;
-}
-.footer-tab:hover {
-  text-decoration: underline;
-}
-.footer-tab-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: rgba(0,0,0,.35);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 24px;
-}
-.footer-tab-panel {
-  position: relative;
-  width: min(720px, 100%);
-  background: #fff;
-  border-radius: 18px;
-  padding: 28px;
-  box-shadow: 0 20px 60px rgba(0,0,0,.2);
-}
-.footer-tab-panel h2 {
-  margin: 6px 0 10px;
-}
-.footer-tab-panel p {
-  margin: 0;
-  line-height: 1.7;
-}
-.footer-tab-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .12em;
-  opacity: .6;
-}
-.footer-tab-close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  border: 0;
-  background: transparent;
-  font-size: 26px;
-  cursor: pointer;
-}
-
-.recommendation-error {
-    margin-top: 12px;
-    color: #dc2626;
-    font-size: 14px;
-}
-
-.recommendation-text {
-    white-space: pre-line;
-}
-

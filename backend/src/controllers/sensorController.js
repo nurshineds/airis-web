@@ -363,6 +363,107 @@ from(bucket: "${process.env.INFLUX_BUCKET}")
         }
     };
 
+
+exports.calculateDailyIspuAverageByDate =
+    async (tanggal) => {
+        try {
+            const localDate =
+                parseDateOnly(
+                    tanggal,
+                    "tanggal"
+                );
+
+            const [
+                year,
+                month,
+                day,
+            ] = tanggal
+                .split("-")
+                .map(Number);
+
+            const startUTC =
+                localToUTC(
+                    year,
+                    month - 1,
+                    day,
+                    0,
+                    0
+                );
+
+            const nextDate =
+                new Date(startUTC);
+
+            nextDate.setUTCDate(
+                nextDate.getUTCDate() + 1
+            );
+
+            const fluxQuery = `
+from(bucket: "${process.env.INFLUX_BUCKET}")
+  |> range(
+      start: ${startUTC.toISOString()},
+      stop: ${nextDate.toISOString()}
+  )
+  |> filter(fn: (r) => r._measurement == "${MEASUREMENT}")
+  |> filter(fn: (r) => r._field == "ispu")
+  |> group()
+  |> mean()
+`;
+
+            const rows =
+                await queryApi.collectRows(
+                    fluxQuery
+                );
+
+            if (
+                !rows.length ||
+                rows[0]._value ===
+                undefined ||
+                rows[0]._value === null
+            ) {
+                console.log(
+                    `[Sensor] Tidak ada data ISPU untuk tanggal ${tanggal}.`
+                );
+
+                return null;
+            }
+
+            const average =
+                Number(rows[0]._value);
+
+            const kategori =
+                getIspuCategory(
+                    average
+                );
+
+            await writeDailyIspuAverage({
+                nilai_rata_rata:
+                    average,
+                kategori_rata_rata:
+                    kategori,
+                tanggal,
+            });
+
+            console.log(
+                `[Sensor] Rata-rata ISPU ${tanggal}: ${average} (${kategori})`
+            );
+
+            return {
+                tanggal,
+                nilaiRataRata:
+                    average,
+                kategoriRataRata:
+                    kategori,
+            };
+        } catch (error) {
+            console.error(
+                `[Sensor] Gagal menghitung rata-rata ISPU ${tanggal}:`,
+                error
+            );
+
+            throw error;
+        }
+    };
+
 exports.calculateDailyIspuAverage =
     async (req, res) => {
         try {

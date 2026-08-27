@@ -1,8 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
+import ReactMarkdown from "react-markdown";
 import "./AIRecommendation.css";
 
-// Ganti dengan link grup WhatsApp UKS yang sebenarnya
 const GRUP_WA_UKS = "https://chat.whatsapp.com/ECrcqyxmO153zBCR9XZMrZ?s=cl&p=a&ilr=1";
 
 const symptoms = [
@@ -39,6 +39,17 @@ export default function AIRecommendation() {
     const [copied, setCopied] = useState(false);
     const [showPopup, setShowPopup] = useState(false);
     const [clipboardBlocked, setClipboardBlocked] = useState(false);
+    const [cooldown, setCooldown] = useState(0);
+
+    useEffect(() => {
+        if (cooldown <= 0) return;
+
+        const timer = setInterval(() => {
+            setCooldown((prev) => prev - 1);
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, [cooldown]);
 
     const toggleSymptom = (symptom) => {
         setShowRecommendation(false);
@@ -69,7 +80,7 @@ export default function AIRecommendation() {
         (!selectedSymptoms.includes("Lainnya") || otherSymptom.trim() !== "");
 
     const handleRecommendation = async () => {
-        if (!canRecommend) return;
+        if (!canRecommend || cooldown > 0) return;
 
         setIsLoadingRecommendation(true);
         setRecommendationError("");
@@ -92,6 +103,7 @@ export default function AIRecommendation() {
 
             setRecommendation(payload.data?.result || payload.message);
             setShowRecommendation(true);
+            setCooldown(60);
         } catch (error) {
             setRecommendationError(error.message || "Gagal mendapatkan rekomendasi kesehatan.");
         } finally {
@@ -104,8 +116,7 @@ export default function AIRecommendation() {
         <section className="ai-recommendation" id="rekomendasi-kesehatan">
             <div className="container">
                 <div className="ai-header">
-                    <p className="ai-label">AIRIS AI</p>
-                    <h2>Rekomendasi Kesehatan</h2>
+                    <h2>Rekomendasi Kesehatan Cerdas</h2>
                     <p>
                         Pilih satu atau beberapa gejala, lalu tentukan kelompok umur
                         untuk mendapatkan rekomendasi kesehatan yang lebih sesuai.
@@ -182,10 +193,15 @@ export default function AIRecommendation() {
                     <button
                         className="recommendation-button"
                         type="button"
-                        disabled={!canRecommend || isLoadingRecommendation}
+                        disabled={!canRecommend || isLoadingRecommendation || cooldown > 0}
                         onClick={handleRecommendation}
                     >
-                        {isLoadingRecommendation ? "Memuat rekomendasi..." : "Dapatkan Rekomendasi"}
+                        {isLoadingRecommendation 
+                            ? "Memuat rekomendasi..." 
+                            : cooldown > 0 
+                                ? `Tunggu ${cooldown % 60}s` 
+                                : "Dapatkan Rekomendasi"
+                        }
                     </button>
 
                     {recommendationError && (
@@ -207,15 +223,13 @@ export default function AIRecommendation() {
                             </div>
                         </div>
 
-                        <p className="recommendation-text">{recommendation}</p>
-
-                        <div className="result-action">
-                            <strong>Tindakan yang Disarankan</strong>
-                            <p>
-                                Perhatikan perubahan gejala dan kualitas udara. Gunakan
-                                perlindungan yang sesuai ketika kondisi udara kurang baik.
-                            </p>
+                        <div className="recommendation-text">
+                            <ReactMarkdown>{recommendation}</ReactMarkdown>
                         </div>
+
+                        <small style={{ display: "block", marginTop: "8px", color: "#666", fontSize: "0.8rem", italic: "true" }}>
+                            Rekomendasi di atas dibuat oleh generative AI dan dapat membuat kesalahan.
+                        </small>
 
                         <button
                             className="uks-button"
@@ -348,7 +362,6 @@ export default function AIRecommendation() {
                                                                 setClipboardBlocked(true);
                                                             });
                                                     } else {
-                                                        // Fallback execCommand
                                                         try {
                                                             const textarea = document.getElementById("uks-chat-format");
                                                             textarea?.select();
@@ -433,4 +446,3 @@ export default function AIRecommendation() {
         </>
     );
 }
-

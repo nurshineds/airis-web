@@ -13,7 +13,6 @@ export default function GuideLines({ guides, loading }) {
         <section className="guidelines" id="pedoman-kesehatan">
             <div className="container">
                 <div className="guidelines-header">
-                    <p className="section-label">Panduan Kesehatan</p>
                     <h2>Panduan Menjaga Kesehatan Udara</h2>
                     <p>
                         Terapkan beberapa panduan berikut untuk membantu menjaga kesehatan ketika menghadapi kondisi kualitas udara.
